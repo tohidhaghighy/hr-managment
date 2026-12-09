@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+/* `dark:` utilities follow the data-theme attribute set by the theme switch. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
+}
+
+@theme {
+  /* Brand: orange */
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-200: #fed7aa;
+  --color-brand-300: #fdba74;
+  --color-brand-400: #fb923c;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --color-brand-800: #9a3412;
+  --color-brand-900: #7c2d12;
+  --color-brand-950: #431407;
+
+  /* Semantic surfaces (swapped by the dark theme below) */
+  --color-surface: #ffffff;
+  --color-canvas: #fffaf5;
+
+  --shadow-card: 0 1px 2px rgb(124 45 18 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
+  --shadow-lift: 0 14px 34px -14px rgb(234 88 12 / 0.28), 0 2px 6px rgb(24 24 27 / 0.05);
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --hero-base: #ffffff;
+  --hero-glow-a: rgb(249 115 22 / 0.2);
+  --hero-glow-b: rgb(251 191 36 / 0.18);
+  --hero-line: rgb(124 45 18 / 0.06);
+}
+
+/*
+ * Dark theme: the neutral scale is mirrored and the pale tints become deep
+ * ones, so every component keeps working without per-component overrides.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-surface: #1c1b1a;
+  --color-canvas: #121110;
+
+  --color-zinc-50: #242322;
+  --color-zinc-100: #2c2a29;
+  --color-zinc-200: #383634;
+  --color-zinc-300: #4b4845;
+  --color-zinc-400: #7c7873;
+  --color-zinc-500: #a8a39d;
+  --color-zinc-600: #c9c5c0;
+  --color-zinc-700: #d9d6d2;
+  --color-zinc-800: #e7e5e2;
+  --color-zinc-900: #f5f4f2;
+  --color-zinc-950: #fafaf9;
+
+  --color-brand-50: #2a1808;
+  --color-brand-100: #3b2009;
+  --color-brand-200: #5e320d;
+  --color-brand-700: #fb923c;
+  --color-brand-800: #fdba74;
+
+  --color-sky-50: #0b2433;
+  --color-sky-100: #0e3147;
+  --color-sky-200: #174a66;
+  --color-sky-700: #7dd3fc;
+
+  --color-violet-50: #1e1a36;
+  --color-violet-100: #29234a;
+  --color-violet-200: #3c3269;
+  --color-violet-700: #c4b5fd;
+
+  --color-amber-50: #2b1f08;
+  --color-amber-100: #3a2a0b;
+  --color-amber-200: #5a4212;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+
+  --color-red-50: #2e1414;
+  --color-red-100: #3d1919;
+  --color-red-200: #602525;
+  --color-red-300: #8a3030;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 14px 34px -14px rgb(0 0 0 / 0.7);
+
+  --hero-base: #121110;
+  --hero-glow-a: rgb(249 115 22 / 0.24);
+  --hero-glow-b: rgb(251 191 36 / 0.1);
+  --hero-line: rgb(255 255 255 / 0.05);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-zinc-900);
+}
+
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-zinc-950);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition duration-150 outline-none select-none focus-visible:ring-4 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-[13px];
+  }
+  .btn-lg {
+    @apply rounded-2xl px-6 py-3.5 text-base;
+  }
+  /* Fixed oranges so the button looks the same in both themes. */
+  .btn-brand {
+    @apply bg-orange-600 text-white shadow-sm shadow-orange-900/20 hover:bg-orange-700 active:bg-orange-800;
+  }
+  .btn-outline {
+    @apply border border-zinc-200 bg-surface text-zinc-700 shadow-sm hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700;
+  }
+  .btn-ghost {
+    @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-surface text-red-600 hover:border-red-300 hover:bg-red-50;
+  }
+
+  .input {
+    @apply block w-full rounded-xl border border-zinc-200 bg-surface px-3.5 py-2.5 text-sm text-zinc-900 shadow-sm transition outline-none placeholder:text-zinc-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:bg-zinc-50;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-red-300 focus:border-red-600 focus:ring-red-500/15;
+  }
+  .input[dir="ltr"] {
+    @apply text-left placeholder:text-left;
+  }
+  textarea.input {
+    @apply min-h-28 resize-y leading-7;
+  }
+  /* The page is RTL, so the select arrow sits on the left. */
+  select.input {
+    @apply appearance-none bg-[length:1rem] bg-[left_0.75rem_center] bg-no-repeat pl-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-zinc-800;
+  }
+  .hint {
+    @apply mt-1.5 text-xs leading-5 text-zinc-500;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-red-600;
+  }
+
+  .card {
+    @apply rounded-2xl border border-zinc-200/80 bg-surface shadow-card;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-zinc-200/70;
+  }
+}
+
+/* Rich text written in the admin editor (also used inside the editor itself). */
+.rich {
+  font-size: 0.9375rem;
+  line-height: 2;
+  color: var(--color-zinc-600);
+  overflow-wrap: anywhere;
+}
+.rich > * + * {
+  margin-top: 0.85rem;
+}
+.rich h2,
+.rich h3 {
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--color-zinc-900);
+}
+.rich h2 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+}
+.rich h3 {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+.rich > :first-child {
+  margin-top: 0;
+}
+.rich strong,
+.rich b {
+  font-weight: 700;
+  color: var(--color-zinc-900);
+}
+.rich a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rich ul > li {
+  position: relative;
+  padding-inline-start: 1.6rem;
+}
+.rich ul > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  top: 0.8rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--color-orange-500);
+}
+.rich ol {
+  list-style: persian;
+  padding-inline-start: 1.6rem;
+}
+.rich ol > li::marker {
+  font-weight: 700;
+  color: var(--color-orange-600);
+}
+.rich li + li {
+  margin-top: 0.35rem;
+}
+.rich li > p {
+  margin: 0;
+}
+.rich blockquote {
+  border-inline-start: 3px solid var(--color-brand-300);
+  padding-inline-start: 1rem;
+  color: var(--color-zinc-500);
+}
+.rich hr {
+  border-color: var(--color-zinc-200);
+}
+
+.rich-editor {
+  min-height: inherit;
+  outline: none;
+  color: var(--color-zinc-800);
+}
+.rich-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-zinc-400);
+}
+
+/* Decorative hero background: soft orange glows over a faint grid. */
+.hero-bg {
+  background-color: var(--hero-base);
+  background-image:
+    radial-gradient(56rem 28rem at 88% -12%, var(--hero-glow-a), transparent 62%),
+    radial-gradient(40rem 24rem at 4% 8%, var(--hero-glow-b), transparent 60%);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, var(--hero-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, black 30%, transparent 78%);
+}

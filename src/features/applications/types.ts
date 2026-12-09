@@ -1,0 +1,27 @@
+export type Application = {
+  id: number;
+  job_id: number;
+  job_title: string;
+  job_slug: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  location: string;
+  current_title: string;
+  years_experience: number | null;
+  linkedin_url: string;
+  portfolio_url: string;
+  expected_salary: string;
+  available_from: string;
+  source: string;
+  cover_letter: string;
+  resume_file: string;
+  resume_name: string;
+  resume_mime: string;
+  resume_size: number;
+  status: string;
+  rating: number | null;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+};

@@ -38,15 +38,17 @@ All settings are environment variables. For local work and simple servers, put t
 | --- | --- | --- | --- |
 | `ADMIN_USERNAME` | Yes | Server start | Username of the HR admin account. |
 | `ADMIN_PASSWORD` | Yes | Server start | Password of the HR admin. Only a salted hash is stored in the database. Change it here and restart to rotate it (existing sessions are signed out). |
-| `NEXT_PUBLIC_SITE_URL` | Yes in production | **Build time** | Public address of the site, e.g. `https://careers.example.com`. Used in canonical links, `sitemap.xml`, `robots.txt`, `llms.txt` and structured data. Its host is also trusted for form submissions behind a reverse proxy. No trailing slash. |
-| `ALLOWED_ORIGINS` | No | Build time | Extra hosts allowed to submit forms, comma-separated (a second domain, or `*.example.com`). |
+| `NEXT_PUBLIC_SITE_URL` | Yes in production | **Build time and server start** | Public address of the site, e.g. `https://careers.example.com`. Used in canonical links, `sitemap.xml`, `robots.txt`, `llms.txt` and structured data. Its host is also trusted for form submissions behind a reverse proxy. No trailing slash. |
+| `ALLOWED_ORIGINS` | No | Server start | Extra hosts allowed to submit forms, comma-separated (a second domain, or `*.example.com`). |
 | `DATA_DIR` | No | Server start | Folder for the database and uploads. Default: `./data` inside the project. |
 | `GOOGLE_SITE_VERIFICATION` | No | Build time | Google Search Console verification token. |
 | `PORT` | No | Server start | Port for `npm start` (default 3000). |
 
 Two things to remember:
 
-- `NEXT_PUBLIC_SITE_URL` is baked in when you run `npm run build`. If you change it, **build again**.
+- `NEXT_PUBLIC_SITE_URL` is baked into pages when you run `npm run build`, and read again when the server starts (to decide which domain may submit forms). If you change it, **build again and restart**.
+- `.env.local` is not in git. Every machine (your PC, the server) has its own copy, so pulling new code never changes these values.
+- When the server starts, the log prints `Form submissions accepted from: …`. Your public domain must appear there.
 - If no admin variables are set, nobody can sign in to `/admin`.
 
 ---
@@ -394,7 +396,7 @@ Adding a column to an existing database: `schema.ts` only creates missing tables
 | Cannot sign in; message says no admin account is configured | `ADMIN_USERNAME` / `ADMIN_PASSWORD` are missing. Add them and restart. |
 | "Too many attempts" on the login page | Five failed logins in 15 minutes. Wait, or restart the app to clear the counter. |
 | Signed out right after signing in (behind a proxy) | The proxy is not sending `X-Forwarded-Proto`, or the site is opened over a different scheme than the proxy reports. See 4.4. |
-| Forms fail in production; the log says `Invalid Server Actions request` and `x-forwarded-host ... does not match origin` | The proxy forwards its own host and the public domain is not trusted. Set `NEXT_PUBLIC_SITE_URL` to the public address (or add the domain to `ALLOWED_ORIGINS`), run `npm run build` and restart. See 4.4. |
+| Forms fail in production; the log says `Invalid Server Actions request` and `x-forwarded-host ... does not match origin` | The proxy forwards its own host and the public domain is not trusted. In the **server's** `.env.local`, set `NEXT_PUBLIC_SITE_URL` to the public address (or add the domain to `ALLOWED_ORIGINS`), run `npm run build` and restart. Then check the startup log line `Form submissions accepted from: …` shows your domain. See 4.4. |
 | `ExperimentalWarning: SQLite is an experimental feature` in the log | Harmless notice from Node about the built-in database module. |
 | Résumé upload fails with a 413 error | The proxy's body-size limit is below 6 MB (`client_max_body_size` in nginx). |
 | Sitemap or canonical links show `localhost` | `NEXT_PUBLIC_SITE_URL` was not set when building. Set it and run `npm run build` again. |

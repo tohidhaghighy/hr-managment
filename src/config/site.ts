@@ -29,8 +29,15 @@ export const TIME_ZONE = "Asia/Tehran";
  * Public origin of the site, used for canonical URLs, the sitemap, robots.txt
  * and structured data. Set NEXT_PUBLIC_SITE_URL in production.
  */
+const configuredUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  !configuredUrl
+    ? "http://localhost:3000"
+    : /^https?:\/\//i.test(configuredUrl)
+      ? configuredUrl
+      : // A bare domain ("careers.example.com") is accepted and treated as https.
+        `https://${configuredUrl}`
 ).replace(/\/+$/, "");
 
 export const absoluteUrl = (pathname = "/") => new URL(pathname, SITE_URL).toString();

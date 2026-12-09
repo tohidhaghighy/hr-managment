@@ -38,7 +38,8 @@ All settings are environment variables. For local work and simple servers, put t
 | --- | --- | --- | --- |
 | `ADMIN_USERNAME` | Yes | Server start | Username of the HR admin account. |
 | `ADMIN_PASSWORD` | Yes | Server start | Password of the HR admin. Only a salted hash is stored in the database. Change it here and restart to rotate it (existing sessions are signed out). |
-| `NEXT_PUBLIC_SITE_URL` | Yes in production | **Build time** | Public address of the site, e.g. `https://careers.example.com`. Used in canonical links, `sitemap.xml`, `robots.txt`, `llms.txt` and structured data. No trailing slash. |
+| `NEXT_PUBLIC_SITE_URL` | Yes in production | **Build time** | Public address of the site, e.g. `https://careers.example.com`. Used in canonical links, `sitemap.xml`, `robots.txt`, `llms.txt` and structured data. Its host is also trusted for form submissions behind a reverse proxy. No trailing slash. |
+| `ALLOWED_ORIGINS` | No | Build time | Extra hosts allowed to submit forms, comma-separated (a second domain, or `*.example.com`). |
 | `DATA_DIR` | No | Server start | Folder for the database and uploads. Default: `./data` inside the project. |
 | `GOOGLE_SITE_VERIFICATION` | No | Build time | Google Search Console verification token. |
 | `PORT` | No | Server start | Port for `npm start` (default 3000). |
@@ -160,9 +161,19 @@ Why each header matters for this app:
 
 | Header | Effect |
 | --- | --- |
-| `Host` / `X-Forwarded-Host` | Form submissions are rejected as cross-site unless the forwarded host matches the browser's address. |
+| `Host` / `X-Forwarded-Host` | Form submissions are checked against the address the browser shows. The host of `NEXT_PUBLIC_SITE_URL` is always accepted, so forms keep working even if the proxy forwards its own host; forwarding the real host is still the cleaner setup. |
 | `X-Forwarded-Proto` | When it is `https`, the admin session cookie is marked `Secure`. |
 | `X-Forwarded-For` | The login rate limit (5 failed attempts per 15 minutes) is counted per visitor IP. |
+
+#### IIS (Windows Server)
+
+IIS with Application Request Routing replaces the `Host` header with the backend address (for example `localhost:3031`) by default. The app handles this as long as `NEXT_PUBLIC_SITE_URL` is your public address. To make IIS forward the original host as well, run once in an elevated PowerShell:
+
+```powershell
+& "$env:windir\system32\inetsrv\appcmd.exe" set config -section:system.webServer/proxy /preserveHostHeader:"True" /commit:apphost
+```
+
+Also raise the upload limit to at least 6 MB (`maxAllowedContentLength` in request filtering) so résumé uploads are not blocked.
 
 ### 4.5 Docker (optional)
 
@@ -383,7 +394,8 @@ Adding a column to an existing database: `schema.ts` only creates missing tables
 | Cannot sign in; message says no admin account is configured | `ADMIN_USERNAME` / `ADMIN_PASSWORD` are missing. Add them and restart. |
 | "Too many attempts" on the login page | Five failed logins in 15 minutes. Wait, or restart the app to clear the counter. |
 | Signed out right after signing in (behind a proxy) | The proxy is not sending `X-Forwarded-Proto`, or the site is opened over a different scheme than the proxy reports. See 4.4. |
-| Forms fail in production but work locally | The proxy is not forwarding `Host` / `X-Forwarded-Host`. See 4.4. |
+| Forms fail in production; the log says `Invalid Server Actions request` and `x-forwarded-host ... does not match origin` | The proxy forwards its own host and the public domain is not trusted. Set `NEXT_PUBLIC_SITE_URL` to the public address (or add the domain to `ALLOWED_ORIGINS`), run `npm run build` and restart. See 4.4. |
+| `ExperimentalWarning: SQLite is an experimental feature` in the log | Harmless notice from Node about the built-in database module. |
 | Résumé upload fails with a 413 error | The proxy's body-size limit is below 6 MB (`client_max_body_size` in nginx). |
 | Sitemap or canonical links show `localhost` | `NEXT_PUBLIC_SITE_URL` was not set when building. Set it and run `npm run build` again. |
 | Data disappeared after a redeploy | The `data` folder is not on a persistent disk or volume. See 4.1 and 4.5. |
